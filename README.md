@@ -5,8 +5,8 @@
 ![dbt](https://img.shields.io/badge/dbt-clickhouse-FF694B?logo=dbt&logoColor=white)
 ![ClickHouse](<https://img.shields.io/badge/ClickHouse-24.8%20OLAP-FEEB33?logo=clickhouse&logoColor=black>)
 ![Airflow](<https://img.shields.io/badge/Apache%20Airflow-2.10.5-017CEE?logo=apacheairflow&logoColor=white>)
-![Leaflet](https://img.shields.io/badge/Leaflet-Geospatial%20Map-199900?logo=leaflet&logoColor=white)
-![ECharts](https://img.shields.io/badge/Apache%20ECharts-Analytics%20UI-AA344D?logo=apacheecharts&logoColor=white)
+![Leaflet](<https://img.shields.io/badge/Leaflet-Geospatial%20Map-199900?logo=leaflet&logoColor=white>)
+![ECharts](<https://img.shields.io/badge/Apache%20ECharts-Analytics%20UI-AA344D?logo=apacheecharts&logoColor=white>)
 ![Vercel](<https://img.shields.io/badge/Deploy-Vercel%20%7C%20GitHub%20Pages-000000?logo=vercel&logoColor=white>)
 
 An end-to-end **Analytics Engineering & Business Intelligence platform** designed to identify and eliminate operational delivery bottlenecks across a Brazilian e-commerce logistics network (96,455 delivered orders).
@@ -17,9 +17,9 @@ Built with **Apache Airflow** (orchestration), **ClickHouse** (columnar OLAP war
 
 ## Live Demo (Vercel)
 
-| Platform | Deskripsi | Link |
-| :--- | :--- | :--- |
-| **Web Dashboard & Peta Interaktif** | Dashboard analitik Bahasa Indonesia + peta sebaran pengiriman Brazil (Leaflet OpenStreetMap + Apache ECharts) | **[Live App di Vercel](https://GANTI-DENGAN-LINK-VERCEL-KAMU.vercel.app)** *(ganti setelah deploy ke Vercel)* |
+| Platform                                  | Deskripsi                                             | Link                                                                                      |
+| :---------------------------------------- | :---------------------------------------------------- | :---------------------------------------------------------------------------------------- |
+| **Web Dashboard & Peta Interaktif** | Dashboard analitik + peta sebaran pengiriman Brazil  | **[Live App di Vercel](https://logistic-analytics-h2kqxix9c-mahen11.vercel.app/)**  |
 
 ---
 
@@ -62,14 +62,14 @@ flowchart TD
 
 ## Key Executive Findings & Business Insights
 
-| Metrik Kunci | Nilai Saat Ini | Temuan & Rekomendasi Bisnis |
-| :--- | :--- | :--- |
-| **On-Time Delivery Rate** | **91.89%** | Ketepatan waktu nasional baik, tetapi menyembunyikan disparitas regional yang ekstrem. |
-| **Average Delivery Time** | **12.56 hari** | Rata-rata durasi pemenuhan pesanan dari pembelian hingga diterima pelanggan (96.455 pesanan unik terkirim). |
-| **Carrier Transit Bottleneck** | **9.33 hari (74.3%)** | **Akar Masalah Utama:** ~74% waktu tunggu terjadi di perjalanan kurir, jauh melampaui pemrosesan seller (2.81 hari) dan persetujuan pembayaran (0.43 hari). |
-| **Payment Approval Gap** | **33.0 jam vs 4.5 jam** | Pembayaran *boleto* membutuhkan rata-rata **33,01 jam** untuk verifikasi dibanding *credit card* (**4,45 jam**), memperpanjang Stage 1 SLA. |
-| **Regional Disparity** | **AL (24.0%), MA (19.6%)** | Wilayah Northeast Brazil mengalami rasio keterlambatan hingga **3x lipat** dibanding Southeast (SP, SC, PR < 6%). Direkomendasikan *Regional Fulfillment Center* di Salvador/Fortaleza. |
-| **Customer Satisfaction Drop** | **4.30 → 2.57 (skala 5.0)** | Keterlambatan menurunkan skor ulasan **1.73 poin**, dan pesanan terlambat >14 hari jatuh ke **1.71 / 5.0**. |
+| Metrik Kunci                         | Nilai Saat Ini                     | Temuan & Rekomendasi Bisnis                                                                                                                                                                     |
+| :----------------------------------- | :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **On-Time Delivery Rate**      | **91.89%**                   | Ketepatan waktu nasional baik, tetapi menyembunyikan disparitas regional yang ekstrem.                                                                                                          |
+| **Average Delivery Time**      | **12.56 hari**               | Rata-rata durasi pemenuhan pesanan dari pembelian hingga diterima pelanggan (96.455 pesanan unik terkirim).                                                                                     |
+| **Carrier Transit Bottleneck** | **9.33 hari (74.3%)**        | **Akar Masalah Utama:** ~74% waktu tunggu terjadi di perjalanan kurir, jauh melampaui pemrosesan seller (2.81 hari) dan persetujuan pembayaran (0.43 hari).                               |
+| **Payment Approval Gap**       | **33.0 jam vs 4.5 jam**      | Pembayaran *boleto* membutuhkan rata-rata **33,01 jam** untuk verifikasi dibanding *credit card* (**4,45 jam**), memperpanjang Stage 1 SLA.                                     |
+| **Regional Disparity**         | **AL (24.0%), MA (19.6%)**   | Wilayah Northeast Brazil mengalami rasio keterlambatan hingga **3x lipat** dibanding Southeast (SP, SC, PR < 6%). Direkomendasikan *Regional Fulfillment Center* di Salvador/Fortaleza. |
+| **Customer Satisfaction Drop** | **4.30 → 2.57 (skala 5.0)** | Keterlambatan menurunkan skor ulasan **1.73 poin**, dan pesanan terlambat >14 hari jatuh ke **1.71 / 5.0**.                                                                         |
 
 ---
 
@@ -215,8 +215,7 @@ python DustiniaDelixia_Groceria/build_web_data.py
 
 ## Author
 
-**Mahendra Agung Darmawan**  
-*Final Project — Manajemen Cerdas Informasi (MCI)*
+**Mahendra Agung Darmawan***Final Project — Manajemen Cerdas Informasi (MCI)*
 
 - Email: [amahendra952@gmail.com](mailto:amahendra952@gmail.com)
 - GitHub: [@Mahendra-TC24](https://github.com/Mahendra-TC24)
