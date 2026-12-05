@@ -5,11 +5,12 @@ Modern ELT pipeline for DustiniaDelixia Groceria.
 
     Extract + Load (Airflow)          Transform + Test (dbt)
     ------------------------          ------------------------
-    CSV -> ClickHouse Bronze   ->     Silver staging/intermediate
+    CSV -> ClickHouse Bronze   ->     dbt seed (reference lookups)
+                                      Silver staging/intermediate
                                       Gold marts + data quality tests
 
 The DAG intentionally contains no business transformations and no custom
-data-quality checks: `dbt run` and `dbt test` own that contract.
+data-quality checks: `dbt seed`, `dbt run`, and `dbt test` own that contract.
 
 Connections:
     clickhouse_default (host clickhouse, native port 9000)
@@ -43,6 +44,7 @@ DATA_DIR = os.path.join(PROJECT_DIR, "include", "data")
 SQL_DIR = os.path.join(PROJECT_DIR, "sql")
 DBT_PROJECT_DIR = os.getenv("DBT_PROJECT_DIR", "/opt/airflow/dbt_dustinia")
 DBT_TARGET = os.getenv("DBT_TARGET", "dev")
+INSERT_CHUNK_SIZE = int(os.getenv("CLICKHOUSE_INSERT_CHUNK_SIZE", "50000"))
 
 DEFAULT_ARGS = {
     "owner": "analytics_engineering",
@@ -85,27 +87,40 @@ def execute_sql_file(path: str) -> None:
             logging.info("Executed: %s...", sql[:80])
 
 
-def load_dataframe(table: str, dataframe: pd.DataFrame, columns: list[str]) -> None:
-    """Truncate a Bronze table and insert a DataFrame with NULL-safe values."""
+def _normalise_value(value: object) -> object:
+    if pd.isna(value):
+        return None
+    if isinstance(value, pd.Timestamp):
+        return value.to_pydatetime()
+    if hasattr(value, "item"):
+        return value.item()
+    return value
+
+
+def load_dataframe(
+    table: str,
+    dataframe: pd.DataFrame,
+    columns: list[str],
+    chunk_size: int = INSERT_CHUNK_SIZE,
+) -> None:
+    """Truncate a Bronze table and insert a DataFrame in memory-safe chunks."""
     client = get_client()
     client.execute(f"TRUNCATE TABLE IF EXISTS {table}")
 
-    records = []
-    for row in dataframe[columns].itertuples(index=False, name=None):
-        safe_row = []
-        for value in row:
-            if pd.isna(value):
-                safe_row.append(None)
-            elif isinstance(value, pd.Timestamp):
-                safe_row.append(value.to_pydatetime())
-            elif hasattr(value, "item"):
-                safe_row.append(value.item())
-            else:
-                safe_row.append(value)
-        records.append(safe_row)
+    insert_sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES"
+    subset = dataframe[columns]
+    total_rows = len(subset)
 
-    client.execute(f"INSERT INTO {table} ({', '.join(columns)}) VALUES", records)
-    logging.info("%s loaded: %s rows", table, f"{len(records):,}")
+    for start in range(0, total_rows, chunk_size):
+        chunk = subset.iloc[start : start + chunk_size]
+        records = [
+            [_normalise_value(value) for value in row]
+            for row in chunk.itertuples(index=False, name=None)
+        ]
+        if records:
+            client.execute(insert_sql, records)
+
+    logging.info("%s loaded: %s rows (chunk_size=%s)", table, f"{total_rows:,}", chunk_size)
 
 
 def read_csv(filename: str) -> pd.DataFrame:
@@ -126,7 +141,9 @@ def parse_numbers(dataframe: pd.DataFrame, columns: list[str]) -> None:
 
 
 def normalise_zip(dataframe: pd.DataFrame, column: str) -> None:
-    dataframe[column] = dataframe[column].astype(str).str.replace(r"\.0$", "", regex=True)
+    dataframe[column] = (
+        dataframe[column].fillna("").astype(str).str.replace(r"\.0$", "", regex=True)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -167,10 +184,9 @@ def load_orders() -> None:
 def load_order_items() -> None:
     dataframe = read_csv("order_items.csv")
     parse_datetimes(dataframe, ["shipping_limit_date"])
-    parse_numbers(dataframe, ["price", "freight_value"])
-    dataframe["order_item_id"] = pd.to_numeric(
-        dataframe["order_item_id"], errors="coerce"
-    ).astype("Int64")
+    parse_numbers(dataframe, ["order_item_id", "price", "freight_value"])
+    dataframe = dataframe.dropna(subset=["order_id", "order_item_id"]).copy()
+    dataframe["order_item_id"] = dataframe["order_item_id"].astype("Int64")
     load_dataframe(
         "raw_order_items",
         dataframe,
@@ -284,13 +300,35 @@ def load_order_reviews() -> None:
     )
 
 
+def load_order_payments() -> None:
+    dataframe = read_csv("order_payments.csv")
+    parse_numbers(
+        dataframe,
+        ["payment_sequential", "payment_installments", "payment_value"],
+    )
+    dataframe = dataframe.dropna(subset=["order_id", "payment_sequential"]).copy()
+    dataframe["payment_sequential"] = dataframe["payment_sequential"].astype("Int64")
+    dataframe["payment_installments"] = dataframe["payment_installments"].astype("Int64")
+    load_dataframe(
+        "raw_order_payments",
+        dataframe,
+        [
+            "order_id",
+            "payment_sequential",
+            "payment_type",
+            "payment_installments",
+            "payment_value",
+        ],
+    )
+
+
 # ---------------------------------------------------------------------------
 # DAG definition
 # ---------------------------------------------------------------------------
 with DAG(
     dag_id="operational_analyst_dag",
     default_args=DEFAULT_ARGS,
-    description="ELT: CSV -> ClickHouse Bronze -> dbt Silver/Gold -> dbt tests",
+    description="ELT: CSV -> ClickHouse Bronze -> dbt seed/run/test -> Gold marts",
     schedule="@once",
     start_date=datetime(2026, 1, 1),
     catchup=False,
@@ -313,7 +351,16 @@ with DAG(
         PythonOperator(task_id="load_geolocation", python_callable=load_geolocation),
         PythonOperator(task_id="load_products", python_callable=load_products),
         PythonOperator(task_id="load_order_reviews", python_callable=load_order_reviews),
+        PythonOperator(task_id="load_order_payments", python_callable=load_order_payments),
     ]
+
+    dbt_seed = BashOperator(
+        task_id="dbt_seed",
+        bash_command=f"dbt seed --profiles-dir . --target {DBT_TARGET}",
+        cwd=DBT_PROJECT_DIR,
+        append_env=True,
+        env={"DBT_TARGET": DBT_TARGET},
+    )
 
     dbt_run = BashOperator(
         task_id="dbt_run",
@@ -333,5 +380,5 @@ with DAG(
 
     end = EmptyOperator(task_id="end")
 
-    # start -> create Bronze -> parallel CSV loads -> dbt run -> dbt test -> end
-    start >> t_create_raw >> load_tasks >> dbt_run >> dbt_test >> end
+    # start -> create Bronze -> parallel CSV loads -> dbt seed -> dbt run -> dbt test -> end
+    start >> t_create_raw >> load_tasks >> dbt_seed >> dbt_run >> dbt_test >> end

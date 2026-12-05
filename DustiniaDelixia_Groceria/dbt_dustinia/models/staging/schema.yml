@@ -135,7 +135,11 @@ models:
           - unique
           - not_null
       - name: product_category_name
-        description: Normalised category; never null.
+        description: Normalised Portuguese category; never null.
+        tests:
+          - not_null
+      - name: product_category_name_english
+        description: English product category mapped from the category_translation seed.
         tests:
           - not_null
       - name: product_weight_g
@@ -182,3 +186,34 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+
+  - name: stg_order_payments
+    description: >
+      Silver order payment transactions with composite surrogate key
+      (order_id + payment_sequential) and normalised payment method.
+    columns:
+      - name: order_payment_sk
+        description: Deterministic composite key `order_id-payment_sequential`.
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to the order.
+        tests:
+          - not_null
+      - name: payment_sequential
+        description: Sequential payment index inside the order.
+        tests:
+          - not_null
+      - name: payment_type
+        description: Normalised payment method (credit_card, boleto, voucher, debit_card, not_defined, unknown).
+        tests:
+          - not_null
+      - name: payment_installments
+        description: Number of instalments selected by the customer.
+        tests:
+          - not_null
+      - name: payment_value
+        description: Payment amount in BRL (non-negative).
+        tests:
+          - not_null

@@ -1,8 +1,9 @@
 -- =============================================================================
--- CI fixture — deterministic two-order dataset.
+-- CI fixture — deterministic multi-order dataset.
 --
--- Used by GitHub Actions to prove that every dbt model and test runs against
--- a real ClickHouse instance. Not part of the production ingestion path.
+-- Used by GitHub Actions to prove that every dbt seed, model, and test runs
+-- against a real ClickHouse instance, including repeat customer segmentation,
+-- multi-item order aggregation, payment methods, and category translation.
 -- =============================================================================
 
 TRUNCATE TABLE raw_orders;
@@ -12,6 +13,7 @@ TRUNCATE TABLE raw_sellers;
 TRUNCATE TABLE raw_geolocation;
 TRUNCATE TABLE raw_products;
 TRUNCATE TABLE raw_order_reviews;
+TRUNCATE TABLE raw_order_payments;
 
 INSERT INTO raw_orders
     (order_id, customer_id, order_status, order_purchase_timestamp, order_approved_at,
@@ -19,9 +21,11 @@ INSERT INTO raw_orders
 VALUES
     ('o1', 'c1', 'delivered', '2018-01-01 10:00:00', '2018-01-01 11:00:00',
      '2018-01-03 10:00:00', '2018-01-06 10:00:00', '2018-01-08 10:00:00'),
-    ('o2', 'c2', 'delivered', '2018-02-01 09:00:00', '2018-02-01 11:00:00',
+    ('o2', 'c2', 'delivered', '2018-02-01 09:00:00', '2018-02-03 09:00:00',
      '2018-02-05 09:00:00', '2018-02-16 09:00:00', '2018-02-11 09:00:00'),
-    ('o3', 'c3', 'canceled', '2018-03-01 09:00:00', NULL, NULL, NULL, '2018-03-10 09:00:00');
+    ('o3', 'c3', 'canceled', '2018-03-01 09:00:00', NULL, NULL, NULL, '2018-03-10 09:00:00'),
+    ('o4', 'c4', 'delivered', '2018-03-15 10:00:00', '2018-03-15 10:30:00',
+     '2018-03-17 10:00:00', '2018-03-20 10:00:00', '2018-03-25 10:00:00');
 
 INSERT INTO raw_order_items
     (order_id, order_item_id, product_id, seller_id, shipping_limit_date, price, freight_value)
@@ -29,14 +33,16 @@ VALUES
     ('o1', 1, 'p1', 's1', '2018-01-02 10:00:00', 100.00, 10.00),
     ('o1', 2, 'p2', 's1', '2018-01-02 10:00:00', 50.00, 5.00),
     ('o2', 1, 'p2', 's2', '2018-02-03 09:00:00', 200.00, 20.00),
-    ('o3', 1, 'p1', 's3', '2018-03-02 09:00:00', 999.00, 0.00);
+    ('o3', 1, 'p1', 's3', '2018-03-02 09:00:00', 999.00, 0.00),
+    ('o4', 1, 'p1', 's1', '2018-03-16 10:00:00', 80.00, 12.00);
 
 INSERT INTO raw_customers
     (customer_id, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state)
 VALUES
     ('c1', 'u1', '01000', 'sao paulo', 'SP'),
     ('c2', 'u2', '20000', 'rio de janeiro', 'RJ'),
-    ('c3', 'u3', '30000', 'belo horizonte', 'MG');
+    ('c3', 'u3', '30000', 'belo horizonte', 'MG'),
+    ('c4', 'u1', '01000', 'sao paulo', 'SP');
 
 INSERT INTO raw_sellers
     (seller_id, seller_zip_code_prefix, seller_city, seller_state)
@@ -65,4 +71,13 @@ VALUES
     ('r1', 'o1', 5, '2018-01-10 10:00:00', '2018-01-11 10:00:00'),
     ('r2', 'o2', 2, '2018-02-20 10:00:00', '2018-02-21 10:00:00'),
     ('r3', 'o1', 6, '2018-01-12 10:00:00', '2018-01-13 10:00:00'),
-    ('r4', 'o2', 1, '2018-02-22 10:00:00', '2018-02-23 10:00:00');
+    ('r4', 'o2', 1, '2018-02-22 10:00:00', '2018-02-23 10:00:00'),
+    ('r5', 'o4', 5, '2018-03-22 10:00:00', NULL);
+
+INSERT INTO raw_order_payments
+    (order_id, payment_sequential, payment_type, payment_installments, payment_value)
+VALUES
+    ('o1', 1, 'credit_card', 3, 165.00),
+    ('o2', 1, 'boleto', 1, 220.00),
+    ('o3', 1, 'credit_card', 1, 999.00),
+    ('o4', 1, 'credit_card', 2, 92.00);

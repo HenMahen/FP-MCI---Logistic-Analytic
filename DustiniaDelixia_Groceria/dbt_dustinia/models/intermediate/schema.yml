@@ -3,9 +3,10 @@ version: 2
 models:
   - name: int_order_sla_calculated
     description: >
-      Order-grain Silver model that joins the first line item, customer,
-      seller, product, geolocation, and latest review, then derives every
-      operational SLA metric in SQL.
+      Order-grain Silver model that aggregates order line items and payment
+      transactions, joins customer, seller, product (with English category),
+      geolocation, and latest review, then derives every operational SLA metric
+      in SQL.
     columns:
       - name: order_id
         description: Order grain (unique).
@@ -13,7 +14,11 @@ models:
           - unique
           - not_null
       - name: customer_id
-        description: Customer key used by dim_customers.
+        description: Per-order customer key from Olist.
+        tests:
+          - not_null
+      - name: customer_unique_id
+        description: Stable customer identifier across repeat purchases.
         tests:
           - not_null
       - name: approval_time_days
@@ -51,6 +56,27 @@ models:
           - accepted_values:
               arguments:
                 values: [0, 1]
+      - name: has_timestamp_anomaly
+        description: >
+          1 when raw source timestamps are out of chronological order and at
+          least one stage duration had to be clipped to zero.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: item_count
+        description: Total line items inside the order.
+        tests:
+          - not_null
+      - name: payment_type
+        description: Primary payment method for the order (lowest payment_sequential).
+        tests:
+          - not_null
+      - name: product_category_name_english
+        description: English product category for the primary line item.
+        tests:
+          - not_null
       - name: review_score
         description: Latest valid review score for the order, 1-5.
         tests:

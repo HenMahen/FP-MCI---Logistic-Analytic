@@ -1,0 +1,18 @@
+version: 2
+
+seeds:
+  - name: category_translation
+    description: >
+      Reference lookup mapping raw Portuguese Olist product category names to
+      clean English labels (including two categories missing from the original
+      Olist translation file and spelling fixes).
+    columns:
+      - name: product_category_name
+        description: Raw Portuguese category identifier.
+        tests:
+          - unique
+          - not_null
+      - name: product_category_name_english
+        description: Standardised English category label.
+        tests:
+          - not_null

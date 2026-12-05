@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS raw_sellers;
 DROP TABLE IF EXISTS raw_geolocation;
 DROP TABLE IF EXISTS raw_products;
 DROP TABLE IF EXISTS raw_order_reviews;
+DROP TABLE IF EXISTS raw_order_payments;
 
 -- 1. RAW ORDERS ---------------------------------------------------------------
 CREATE TABLE raw_orders
@@ -114,3 +115,16 @@ CREATE TABLE raw_order_reviews
 ENGINE = MergeTree()
 ORDER BY (order_id, review_id)
 COMMENT 'Bronze: raw reviews (text comments intentionally excluded)';
+
+-- 8. RAW ORDER PAYMENTS -------------------------------------------------------
+CREATE TABLE raw_order_payments
+(
+    order_id             String,
+    payment_sequential   UInt16,
+    payment_type         Nullable(String),
+    payment_installments Nullable(UInt16),
+    payment_value        Nullable(Float64)
+)
+ENGINE = MergeTree()
+ORDER BY (order_id, payment_sequential)
+COMMENT 'Bronze: raw order payment transactions (multiple rows per order possible)';

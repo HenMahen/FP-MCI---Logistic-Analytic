@@ -15,18 +15,23 @@ models:
           - not_null
 
       - name: customer_id
-        description: Foreign key to dim_customers.
+        description: Per-order customer identifier from raw Olist orders.
+        tests:
+          - not_null
+
+      - name: customer_unique_id
+        description: Foreign key to dim_customers (stable customer identity across orders).
         tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_customers')
-                field: customer_id
+                field: customer_unique_id
 
       - name: seller_id
         description: >
-          Foreign key to dim_sellers. The seller of the first line item is used
-          for order-grain reporting; "unknown" is used when no item exists.
+          Foreign key to dim_sellers. The seller of the primary (first) line
+          item is used for order-grain reporting; "unknown" when no item exists.
         tests:
           - not_null
           - relationships:
@@ -121,33 +126,68 @@ models:
               arguments:
                 values: [0, 1]
 
+      - name: has_timestamp_anomaly
+        description: >
+          Binary flag indicating raw source timestamps were out of sequence
+          (resulting in stage duration clipping to zero).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+      - name: item_count
+        description: Total number of line items in the order.
+        tests:
+          - not_null
+
       - name: price
-        description: Price of the first line item in BRL.
+        description: Sum of all line item prices in the order, in BRL.
         tests:
           - not_null
 
       - name: freight_value
-        description: Freight charged for the first line item in BRL.
+        description: Sum of all line item freight charges in the order, in BRL.
         tests:
           - not_null
 
       - name: total_order_value
-        description: Price plus freight of the first line item, in BRL.
+        description: Full order GMV (sum of price plus freight across all items), in BRL.
+        tests:
+          - not_null
+
+      - name: payment_type
+        description: Primary payment method (credit_card, boleto, voucher, debit_card, unknown).
+        tests:
+          - not_null
+
+      - name: payment_installments
+        description: Maximum instalment count selected across payments on this order.
+        tests:
+          - not_null
+
+      - name: payment_value
+        description: Total payment value recorded across payment transactions, in BRL.
         tests:
           - not_null
 
       - name: product_id
-        description: Product of the first line item, or "unknown".
+        description: Product of the primary line item, or "unknown".
         tests:
           - not_null
 
       - name: product_category_name
-        description: Normalised product category, never null.
+        description: Normalised Portuguese product category, never null.
+        tests:
+          - not_null
+
+      - name: product_category_name_english
+        description: English product category resolved via the category_translation seed.
         tests:
           - not_null
 
       - name: product_weight_g
-        description: Product weight in grams. Zero means not informed.
+        description: Product weight of the primary item in grams. Zero means not informed.
         tests:
           - not_null
 

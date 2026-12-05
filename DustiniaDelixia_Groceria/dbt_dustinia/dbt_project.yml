@@ -8,12 +8,18 @@ profile: "dustinadelixia_groceria"
 
 model-paths: ["models"]
 macro-paths: ["macros"]
+seed-paths: ["seeds"]
 test-paths: ["tests"]
 target-path: "target"
 clean-targets:
   - "target"
   - "dbt_packages"
   - "logs"
+
+seeds:
+  dustinadelixia_groceria:
+    +schema: silver
+    +tags: ["silver", "seed"]
 
 models:
   dustinadelixia_groceria:

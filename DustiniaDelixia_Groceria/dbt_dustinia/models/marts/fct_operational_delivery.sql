@@ -20,6 +20,7 @@ with sla as (
 select
     order_id,
     customer_id,
+    customer_unique_id,
     order_status,
 
     order_purchase_timestamp,
@@ -27,7 +28,7 @@ select
     order_delivered_carrier_date,
     order_delivered_customer_date,
     order_estimated_delivery_date,
-    toStartOfMonth(order_purchase_timestamp)     as order_month,
+    toStartOfMonth(order_purchase_timestamp)    as order_month,
     toDayOfWeek(order_purchase_timestamp)       as order_day_of_week,
 
     approval_time_days,
@@ -36,13 +37,19 @@ select
     actual_delivery_days,
     delay_days,
     is_delayed,
+    has_timestamp_anomaly,
 
+    item_count,
     price,
     freight_value,
-    price + freight_value                       as total_order_value,
+    round(price + freight_value, 2)             as total_order_value,
+    payment_type,
+    payment_installments,
+    payment_value,
 
     product_id,
     product_category_name,
+    product_category_name_english,
     product_weight_g,
 
     seller_id,

@@ -134,3 +134,21 @@ sources:
             description: Date the review survey was sent.
           - name: review_answer_timestamp
             description: Timestamp the customer answered the survey.
+
+      - name: raw_order_payments
+        description: >
+          Order payment transactions. One order can be split across multiple
+          sequential payments (e.g. voucher + credit card).
+        columns:
+          - name: order_id
+            description: Foreign key to raw_orders.
+            tests:
+              - not_null
+          - name: payment_sequential
+            description: Sequence number of the payment inside the order.
+          - name: payment_type
+            description: Payment method (credit_card, boleto, voucher, debit_card).
+          - name: payment_installments
+            description: Number of instalments selected by the customer.
+          - name: payment_value
+            description: Transaction value in BRL.

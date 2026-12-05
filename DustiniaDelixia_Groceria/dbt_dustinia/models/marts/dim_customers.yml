@@ -3,28 +3,25 @@ version: 2
 models:
   - name: dim_customers
     description: >
-      Gold customer dimension with delivery location, purchase history,
-      satisfaction, spend, and a frequency segment. One row per customer_id.
+      Gold customer dimension keyed by customer_unique_id (one row per real
+      customer across repeat orders), with most-recent delivery location,
+      satisfaction, spend, lifetime span, and frequency segment.
     columns:
-      - name: customer_id
-        description: Primary key used by orders.
+      - name: customer_unique_id
+        description: Primary key. Stable customer identity across repeat purchases.
         tests:
           - unique
           - not_null
-      - name: customer_unique_id
-        description: Stable customer identity across repeat purchases.
-        tests:
-          - not_null
       - name: customer_city
-        description: Customer city.
+        description: Most recent customer city.
         tests:
           - not_null
       - name: customer_state
-        description: Customer state.
+        description: Most recent customer state.
         tests:
           - not_null
       - name: customer_zip_code_prefix
-        description: Customer ZIP prefix.
+        description: Most recent customer ZIP prefix.
         tests:
           - not_null
       - name: customer_lat
@@ -32,11 +29,11 @@ models:
       - name: customer_lng
         description: Customer longitude from the ZIP-code geolocation lookup.
       - name: total_orders
-        description: Number of delivered orders for this customer_id.
+        description: Number of delivered orders placed by this unique customer.
         tests:
           - not_null
       - name: delayed_orders
-        description: Number of delayed delivered orders.
+        description: Number of delayed delivered orders for this customer.
         tests:
           - not_null
       - name: delay_rate_pct
@@ -50,15 +47,15 @@ models:
       - name: avg_review_score
         description: Mean review score, 1-5.
       - name: total_spend
-        description: Sum of price plus freight for delivered orders, in BRL.
+        description: Lifetime sum of total_order_value across delivered orders, in BRL.
         tests:
           - not_null
       - name: first_order_at
-        description: Timestamp of the first delivered order.
+        description: Timestamp of the customer's first delivered order.
         tests:
           - not_null
       - name: last_order_at
-        description: Timestamp of the most recent delivered order.
+        description: Timestamp of the customer's most recent delivered order.
         tests:
           - not_null
       - name: customer_lifetime_days
@@ -67,8 +64,8 @@ models:
           - not_null
       - name: customer_segment
         description: >
-          Frequency segment based on delivered orders: high_frequency (>=5),
-          repeat (2-4), or one_time (1).
+          Frequency segment based on delivered orders per customer_unique_id:
+          high_frequency (>=5), repeat (2-4), or one_time (1).
         tests:
           - not_null
           - accepted_values:

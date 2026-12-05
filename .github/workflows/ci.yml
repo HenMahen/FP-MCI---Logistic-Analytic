@@ -40,9 +40,8 @@ jobs:
         run: |
           python -m py_compile \
             DustiniaDelixia_Groceria/dags/operational_analyst_dag.py \
-            DustiniaDelixia_Groceria/delivery_map.py \
             DustiniaDelixia_Groceria/download_fact.py \
-            dashboard/app.py
+            DustiniaDelixia_Groceria/build_web_data.py
 
   dbt-build-test:
     name: dbt build and data quality tests
