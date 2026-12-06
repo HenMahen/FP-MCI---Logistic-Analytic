@@ -17,9 +17,9 @@ Built with **Apache Airflow** (orchestration), **ClickHouse** (columnar OLAP war
 
 ## Live Demo (Vercel)
 
-| Platform                                  | Deskripsi                                             | Link                                                                                      |
-| :---------------------------------------- | :---------------------------------------------------- | :---------------------------------------------------------------------------------------- |
-| **Web Dashboard & Peta Interaktif** | Dashboard analitik + peta sebaran pengiriman Brazil  | **[Live App di Vercel](https://logistic-analytics-h2kqxix9c-mahen11.vercel.app/)**  |
+| Platform                                  | Deskripsi                                           | Link                                                                    |
+| :---------------------------------------- | :-------------------------------------------------- | :---------------------------------------------------------------------- |
+| **Web Dashboard & Peta Interaktif** | Dashboard analitik + peta sebaran pengiriman Brazil | **[Live App di Vercel](https://logistic-analytics.vercel.app/)**  |
 
 ---
 
